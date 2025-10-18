@@ -1,3 +1,5 @@
+#Hashing your password and also verifying if the new password you entered after session expires is also the same
+
 from passlib.context import CryptContext
 
 pwd_context = CryptContext(schemes=["argon2"],deprecated="auto")

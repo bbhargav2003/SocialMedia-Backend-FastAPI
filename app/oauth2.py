@@ -2,20 +2,20 @@ from jose import JWTError,jwt
 from datetime import timedelta, datetime, timezone
 from fastapi import Depends,status,HTTPException
 from fastapi.security import OAuth2PasswordBearer
-
 from app import database
 from . import schemas,models
 from sqlalchemy.orm import Session
+from .config import settings
 
 oauth2_scheme=OAuth2PasswordBearer("login")
 #SecretKey
-SECRET_KEY = "310r3urfheoqfhoelfhlkdaf90q384930953-eifopadnfkjadbvkjdgfoyr083ru"
+SECRET_KEY = settings.secret_key
 
 #exptime
-EXPIRATION_TIME_IN_MIN = 30
+EXPIRATION_TIME_IN_MIN = settings.access_token_expire_minutes
 
 #Algorithm
-ALGORITHM = "HS256"
+ALGORITHM = settings.algorithm
 
 def create_access_token(data:dict):
     to_encode = data.copy()
@@ -36,7 +36,7 @@ def verify_access_token(token:str,Credentials_Error):
     return token_data
 
 def get_current_user(token:str = Depends(oauth2_scheme),db:Session = Depends(database.get_db )):
-    credentials_excpetion = HTTPException(status_code =status.HTTP_401_UNAUTHORIZED,detail=f"Could not validate Credentialas",headers={"WWW-Authenticate":"Bearer"})
-    token = verify_access_token(token,credentials_excpetion)
+    credentials_Error= HTTPException(status_code =status.HTTP_401_UNAUTHORIZED,detail=f"Could not validate Credentialas",headers={"WWW-Authenticate":"Bearer"})
+    token = verify_access_token(token,credentials_Error)
     user = db.query(models.User).filter(models.User.id == token.id).first()
     return user
